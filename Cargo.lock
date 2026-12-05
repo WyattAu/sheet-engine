@@ -519,13 +519,13 @@ dependencies = [
 
 [[package]]
 name = "sheet-core"
-version = "0.1.0"
+version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2556abaecddbf05cfb400e47814dc693722a6ff92fd64f34f41f6ca40b0ea32b"
+checksum = "81becfd3770e866dc9c7e674faf68fa9118b58091a0c841f7b74027330998a1e"
 
 [[package]]
 name = "sheet-engine"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "criterion",
  "formula-lang",

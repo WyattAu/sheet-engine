@@ -1,6 +1,6 @@
 [package]
 name = "sheet-engine"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 rust-version = "1.85"
 authors = ["Wyatt Au <wyatt_au@protonmail.com>"]
@@ -23,7 +23,7 @@ tier = "L2"
 # dependencies. Error types hand-roll their `Display` to keep it that way.
 [dependencies]
 formula-lang = "0.1"
-sheet-core = "0.1"
+sheet-core = "0.1.2"
 sheet-xlsx = "0.1"
 
 [dev-dependencies]

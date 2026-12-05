@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.2]: 2026-12-05
+
+### Changed
+
+- Workbook topological ordering (`topological_order` and the incremental
+  restricted variant) now delegates the Kahn kernel to `sheet-core`'s new
+  public `kahn_order`, deleting the duplicated local implementation.
+  Behavior is unchanged: deterministic `(sheet, row, col)` total order,
+  cycle members and their downstream omitted.
+- `sheet-core` dependency raised to `0.1.2` (adds `kahn_order`).
+
 ## [0.1.0]: 2026-10-04
 
 ### Added

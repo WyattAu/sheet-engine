@@ -6,8 +6,8 @@
 //! cross-sheet edges:
 //!
 //! - `topological_order` — a total, deterministic evaluation order over
-//!   every formula cell in the workbook (Kahn's algorithm with a sorted
-//!   frontier; ties break on `(sheet, row, col)`).
+//!   every formula cell in the workbook (Kahn's algorithm via
+//!   `sheet_core::kahn_order`; ties break on `(sheet, row, col)`).
 //! - `dirty_closure` — the transitive dependents of an edit set, the
 //!   minimal recompute set for incremental recalculation.
 //! - `circular_members` — the exact cycle membership among the cells
@@ -75,22 +75,22 @@ pub(crate) fn formula_cells(engine: &crate::Engine) -> BTreeSet<CellId> {
 /// the cold path.
 pub(crate) fn topological_order(engine: &crate::Engine) -> Vec<CellId> {
     let nodes = formula_cells(engine);
-    let mut indegree: BTreeMap<&CellId, usize> = nodes.iter().map(|n| (n, 0)).collect();
+    let mut indegree: BTreeMap<CellId, usize> = nodes.iter().map(|n| (n.clone(), 0)).collect();
     // precedent → dependents, restricted to formula cells.
-    let mut adj: BTreeMap<&CellId, Vec<&CellId>> = BTreeMap::new();
+    let mut adj: BTreeMap<CellId, Vec<CellId>> = BTreeMap::new();
     for n in &nodes {
         for p in precedents(engine, n) {
             // Only edges into modeled cells count; literals and blanks are
             // constants, always "already evaluated".
-            if let Some(pn) = nodes.get(&p) {
+            if nodes.contains(&p) {
                 if let Some(deg) = indegree.get_mut(n) {
                     *deg += 1;
                 }
-                adj.entry(pn).or_default().push(n);
+                adj.entry(p).or_default().push(n.clone());
             }
         }
     }
-    kahn(indegree, &adj)
+    sheet_core::kahn_order(indegree, &adj)
 }
 
 /// Topological order over a *subset* of formula cells — the work set of an
@@ -101,48 +101,19 @@ pub(crate) fn topological_order_restricted(
     engine: &crate::Engine,
     work: &BTreeSet<CellId>,
 ) -> Vec<CellId> {
-    let mut indegree: BTreeMap<&CellId, usize> = work.iter().map(|n| (n, 0)).collect();
-    let mut adj: BTreeMap<&CellId, Vec<&CellId>> = BTreeMap::new();
+    let mut indegree: BTreeMap<CellId, usize> = work.iter().map(|n| (n.clone(), 0)).collect();
+    let mut adj: BTreeMap<CellId, Vec<CellId>> = BTreeMap::new();
     for n in work {
         for p in precedents(engine, n) {
-            if let Some(pn) = work.get(&p) {
+            if work.contains(&p) {
                 if let Some(deg) = indegree.get_mut(n) {
                     *deg += 1;
                 }
-                adj.entry(pn).or_default().push(n);
+                adj.entry(p).or_default().push(n.clone());
             }
         }
     }
-    kahn(indegree, &adj)
-}
-
-/// Kahn's algorithm over prepared adjacency; the ready set is sorted, so
-/// pops — and therefore the total order — are deterministic in
-/// `(sheet, row, col)`.
-fn kahn(
-    mut indegree: BTreeMap<&CellId, usize>,
-    adj: &BTreeMap<&CellId, Vec<&CellId>>,
-) -> Vec<CellId> {
-    let mut frontier: BTreeSet<&CellId> = indegree
-        .iter()
-        .filter(|(_, &d)| d == 0)
-        .map(|(&n, _)| n)
-        .collect();
-    let mut order: Vec<CellId> = Vec::with_capacity(indegree.len());
-    while let Some(n) = frontier.pop_first() {
-        order.push(n.clone());
-        if let Some(deps) = adj.get(n) {
-            for &d in deps {
-                if let Some(deg) = indegree.get_mut(d) {
-                    *deg -= 1;
-                    if *deg == 0 {
-                        frontier.insert(d);
-                    }
-                }
-            }
-        }
-    }
-    order
+    sheet_core::kahn_order(indegree, &adj)
 }
 
 /// The transitive dependents of `seeds` (the seeds included). This is the
