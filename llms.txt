@@ -1,10 +1,10 @@
 # sheet-engine
 
-> . Part of the WyattAu estate: https://wyattsnotes.wyattau.com
+> Spreadsheet calculation engine: dependency-driven incremental recalculation, Excel-compatible semantics, volatile function tracking. Part of the WyattAu estate: https://wyattsnotes.wyattau.com
 
 ## Crates
 
-- [sheet-engine](https://docs.rs/sheet-engine): v?, 
+- [sheet-engine](https://docs.rs/sheet-engine): v0.1.2, Spreadsheet calculation engine: dependency-driven incremental recalculation, Excel-compatible semantics, volatile function tracking
 
 ## Docs
 
