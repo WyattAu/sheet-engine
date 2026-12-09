@@ -157,10 +157,6 @@ version = "1.21.4"
 criteria = "safe-to-run"
 
 [[exemptions.pin-project-lite]]
-version = "0.2.17"
-criteria = "safe-to-run"
-
-[[exemptions.pin-project-lite]]
 version = "0.2.19"
 criteria = "safe-to-run"
 
@@ -233,19 +229,11 @@ version = "1.0.151"
 criteria = "safe-to-run"
 
 [[exemptions.sheet-core]]
-version = "0.1.0"
-criteria = "safe-to-deploy"
-
-[[exemptions.sheet-core]]
 version = "0.1.2"
 criteria = "safe-to-deploy"
 
 [[exemptions.sheet-engine]]
 version = "0.1.2"
-criteria = "safe-to-deploy"
-
-[[exemptions.sheet-xlsx]]
-version = "0.1.1"
 criteria = "safe-to-deploy"
 
 [[exemptions.sheet-xlsx]]
@@ -262,7 +250,7 @@ criteria = "safe-to-run"
 
 [[exemptions.syn]]
 version = "2.0.119"
-criteria = "safe-to-deploy"
+criteria = "safe-to-run"
 
 [[exemptions.syn]]
 version = "3.0.6"
@@ -327,10 +315,6 @@ criteria = "safe-to-run"
 [[exemptions.zerocopy-derive]]
 version = "0.8.59"
 criteria = "safe-to-run"
-
-[[exemptions.zip]]
-version = "4.6.1"
-criteria = "safe-to-deploy"
 
 [[exemptions.zip]]
 version = "9.0.5"
