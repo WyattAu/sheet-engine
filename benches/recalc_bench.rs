@@ -8,6 +8,9 @@
 //! - `grid` — `N` independent formulas over a literal block (the
 //!   incremental sweet spot: one edit dirties one formula);
 //! - `vlookup` — a lookup formula over a 1000-row table.
+//!
+//! The grid shape runs at dataset scale too: 10K and 100K formula cells,
+//! full sweep vs. incremental with a single edit.
 
 #![allow(missing_docs, clippy::unwrap_used, clippy::expect_used)]
 
@@ -81,6 +84,28 @@ fn bench(c: &mut Criterion) {
             std::hint::black_box(());
         });
     });
+
+    // Dataset scale: 10K and 100K formula cells. Each iteration compares
+    // the full sweep against the incremental path with a single edit
+    // dirtying exactly one formula — the gap IS the headline number.
+    for cells in [10_000, 100_000] {
+        group.bench_function(format!("full/grid-{cells}"), |b| {
+            let mut e = grid_engine(cells);
+            b.iter(|| {
+                let _ = e.recalculate();
+                std::hint::black_box(());
+            });
+        });
+
+        group.bench_function(format!("incremental/grid-{cells}-one-edit"), |b| {
+            let mut e = grid_engine(cells);
+            b.iter(|| {
+                let _ = e.set_cell("Sheet1", 0, 7, "123");
+                let _ = e.recalculate_incremental(&[]);
+                std::hint::black_box(());
+            });
+        });
+    }
 
     group.bench_function("full/chain-500", |b| {
         let mut e = chain_engine(500);
